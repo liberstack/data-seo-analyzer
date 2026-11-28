@@ -1,0 +1,35 @@
+SEO DATA ANALYZER
+================================================================
+URL informada: https://liberstack.github.io/pandoc
+URL final: https://liberstack.github.io/pandoc/
+Status HTTP: 200
+
+ELEMENTOS ON-PAGE
+----------------------------------------------------------------
+Title: Liberstack/pandoc
+Comprimento do title: 17
+Meta description: Ausente
+Comprimento da meta description: 0
+Canonical: Ausente
+Robots: Não declarado
+H1: 1 — Aprenda a criar eBooks profissionais com Markdown e Pandoc
+H2: 1
+H3: 0
+Palavras aproximadas: 167
+
+IMAGENS E LINKS
+----------------------------------------------------------------
+Imagens: 1
+Imagens sem ALT: 1
+Links internos: 0
+Links externos: 2
+
+OBSERVAÇÕES AUTOMÁTICAS
+----------------------------------------------------------------
+- Title relativamente curto (menos de 30 caracteres).
+- Meta description ausente.
+- 1 imagem(ns) sem ALT ou com ALT vazio.
+- Canonical não encontrada.
+
+Nota: os alertas são heurísticas básicas, não uma auditoria SEO completa.
+Comprimento ideal de title/description varia conforme pixel width e contexto.
