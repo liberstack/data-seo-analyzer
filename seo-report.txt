@@ -1,17 +1,22 @@
 SEO DATA ANALYZER
 ================================================================
-URL informada: https://liberstack.github.io/pandoc
+URL informada: https://liberstack.github.io/pandoc/
 URL final: https://liberstack.github.io/pandoc/
-Status HTTP: 200
+Status HTTP: 200 (redirecionamentos: 0)
 
 ELEMENTOS ON-PAGE
 ----------------------------------------------------------------
+Idioma (lang): Ausente
 Title: Liberstack/pandoc
 Comprimento do title: 17
 Meta description: Ausente
 Comprimento da meta description: 0
 Canonical: Ausente
 Robots: Não declarado
+Viewport: width=device-width, initial-scale=1.0
+og:title: Ausente
+og:description: Ausente
+og:image: Ausente
 H1: 1 — Aprenda a criar eBooks profissionais com Markdown e Pandoc
 H2: 1
 H3: 0
@@ -20,16 +25,20 @@ Palavras aproximadas: 167
 IMAGENS E LINKS
 ----------------------------------------------------------------
 Imagens: 1
-Imagens sem ALT: 1
+Imagens sem atributo alt: 1
+Imagens com alt vazio: 0
 Links internos: 0
 Links externos: 2
 
 OBSERVAÇÕES AUTOMÁTICAS
 ----------------------------------------------------------------
-- Title relativamente curto (menos de 30 caracteres).
-- Meta description ausente.
-- 1 imagem(ns) sem ALT ou com ALT vazio.
-- Canonical não encontrada.
+- [AVISO] Title curto (menos de 30 caracteres).
+- [ALERTA] Meta description ausente.
+- [ALERTA] 1 imagem(ns) sem o atributo alt.
+- [AVISO] Canonical não encontrada.
+- [AVISO] Atributo lang ausente na tag <html>.
+- [INFO] Open Graph incompleto: faltam og:title, og:description, og:image.
+- [AVISO] Conteúdo curto: 167 palavra(s) (referência: 300).
 
 Nota: os alertas são heurísticas básicas, não uma auditoria SEO completa.
 Comprimento ideal de title/description varia conforme pixel width e contexto.

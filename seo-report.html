@@ -14,7 +14,13 @@ table { width: 100%; border-collapse: collapse; margin: 24px 0; }
 th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e5e7eb;
           vertical-align: top; overflow-wrap: anywhere; }
 th { width: 32%; background: #f8fafc; }
+ul { padding-left: 20px; }
 li { margin: 9px 0; } .note { background: #f8fafc; padding: 18px; border-radius: 8px; }
+.tag { display: inline-block; padding: 2px 8px; margin-right: 8px; border-radius: 6px;
+        font-size: 12px; font-weight: bold; }
+.alerta { background: #fee2e2; color: #991b1b; }
+.aviso { background: #fef3c7; color: #92400e; }
+.info { background: #e0f2fe; color: #075985; }
 small { color: #626b78; }
 </style>
 </head>
@@ -23,27 +29,36 @@ small { color: #626b78; }
 <h1>SEO Data Analyzer</h1>
 <p class="muted">Relatório para https://liberstack.github.io/pandoc/</p>
 <table><tbody><tr><th>URL final</th><td>https://liberstack.github.io/pandoc/</td></tr>
-<tr><th>Status HTTP</th><td>200</td></tr>
+<tr><th>Status HTTP</th><td>200 (redirecionamentos: 0)</td></tr>
+<tr><th>Idioma (lang)</th><td>Ausente</td></tr>
 <tr><th>Title</th><td>Liberstack/pandoc</td></tr>
 <tr><th>Comprimento do title</th><td>17</td></tr>
 <tr><th>Meta description</th><td>Ausente</td></tr>
 <tr><th>Comprimento da meta description</th><td>0</td></tr>
 <tr><th>Canonical</th><td>Ausente</td></tr>
 <tr><th>Robots</th><td>Não declarado</td></tr>
+<tr><th>Viewport</th><td>width=device-width, initial-scale=1.0</td></tr>
+<tr><th>og:title</th><td>Ausente</td></tr>
+<tr><th>og:description</th><td>Ausente</td></tr>
+<tr><th>og:image</th><td>Ausente</td></tr>
 <tr><th>H1</th><td>1 — Aprenda a criar eBooks profissionais com Markdown e Pandoc</td></tr>
 <tr><th>H2</th><td>1</td></tr>
 <tr><th>H3</th><td>0</td></tr>
 <tr><th>Palavras aproximadas</th><td>167</td></tr>
 <tr><th>Imagens</th><td>1</td></tr>
-<tr><th>Imagens sem ALT</th><td>1</td></tr>
+<tr><th>Imagens sem atributo alt</th><td>1</td></tr>
+<tr><th>Imagens com alt vazio</th><td>0</td></tr>
 <tr><th>Links internos</th><td>0</td></tr>
 <tr><th>Links externos</th><td>2</td></tr></tbody></table>
 <section class="note">
 <h2>Observações automáticas</h2>
-<ul><li>Title relativamente curto (menos de 30 caracteres).</li>
-<li>Meta description ausente.</li>
-<li>1 imagem(ns) sem ALT ou com ALT vazio.</li>
-<li>Canonical não encontrada.</li></ul>
+<ul><li><span class="tag aviso">AVISO</span>Title curto (menos de 30 caracteres).</li>
+<li><span class="tag alerta">ALERTA</span>Meta description ausente.</li>
+<li><span class="tag alerta">ALERTA</span>1 imagem(ns) sem o atributo alt.</li>
+<li><span class="tag aviso">AVISO</span>Canonical não encontrada.</li>
+<li><span class="tag aviso">AVISO</span>Atributo lang ausente na tag &lt;html&gt;.</li>
+<li><span class="tag info">INFO</span>Open Graph incompleto: faltam og:title, og:description, og:image.</li>
+<li><span class="tag aviso">AVISO</span>Conteúdo curto: 167 palavra(s) (referência: 300).</li></ul>
 </section>
 <p><small>Relatório básico de SEO On-Page. Não substitui auditoria técnica,
 análise de indexação, Core Web Vitals ou avaliação de conteúdo.</small></p>

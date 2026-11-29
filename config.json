@@ -1,5 +1,9 @@
 {
-  "user_agent": "SEODataAnalyzer/1.0",
+  "user_agent": "SEODataAnalyzer/1.0 (personal learning project)",
   "timeout": 20,
-  "notes": "Ajuste os limites de title e meta description em reports.py conforme sua metodologia."
+  "title_min": 30,
+  "title_max": 60,
+  "description_min": 70,
+  "description_max": 160,
+  "min_words": 300
 }

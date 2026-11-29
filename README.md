@@ -4,15 +4,17 @@ Ferramenta de linha de comando para analisar elementos básicos de SEO On-Page d
 
 ## O que analisa
 
-- Title e quantidade de caracteres
-- Meta description e quantidade de caracteres
-- Canonical URL
-- Meta robots
-- Quantidade e conteúdo dos H1, além da contagem de H2 e H3
+- Status HTTP, redirecionamentos e URL final
+- Title e meta description, com comprimento em caracteres
+- Canonical, meta robots (incluindo `noindex`/`nofollow`) e meta viewport
+- Atributo `lang` da tag `<html>`
+- Open Graph (`og:title`, `og:description`, `og:image`)
+- H1 (quantidade, conteúdo e H1 vazio), contagem de H2 e H3
+- Imagens sem atributo `alt` (problema) e com `alt` vazio (informativo, válido para imagens decorativas)
+- Links internos e externos (`www.site.com` e `site.com` contam como o mesmo domínio)
 - Quantidade aproximada de palavras
-- Imagens sem atributo ALT ou com ALT vazio
-- Quantidade de links internos e externos
-- Status HTTP e URL final após redirecionamentos
+
+As observações automáticas têm três níveis: **ALERTA** (provável problema), **AVISO** (heurística) e **INFO**.
 
 ## Estrutura
 
@@ -31,6 +33,8 @@ seo-data-analyzer/
 Requer Python 3.10 ou superior.
 
 ```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
@@ -40,24 +44,31 @@ pip install -r requirements.txt
 python main.py https://example.com
 ```
 
-O programa gera:
-
-- `seo-report.csv`
-- `seo-report.txt`
-- `seo-report.html`
-
-Para mudar o nome-base:
+Gera `seo-report.csv`, `seo-report.txt` e `seo-report.html`.
 
 ```powershell
 python main.py https://example.com --output relatorio-site
+python main.py https://example.com --config outro-config.json
 ```
 
-Depois, abra o arquivo HTML no navegador para visualizar o relatório.
+Abra o HTML no navegador para visualizar o relatório.
+
+## Configuração (`config.json`)
+
+| Chave | Padrão | Uso |
+|---|---|---|
+| `user_agent` | `SEODataAnalyzer/1.0 (...)` | Identificação nas requisições |
+| `timeout` | `20` | Tempo limite em segundos |
+| `title_min` / `title_max` | `30` / `60` | Faixa de caracteres do title |
+| `description_min` / `description_max` | `70` / `160` | Faixa de caracteres da meta description |
+| `min_words` | `300` | Abaixo disso, avisa conteúdo curto |
+
+Chaves ausentes usam o valor padrão.
 
 ## Limitações
 
 - Analisa uma URL por execução; não rastreia o site inteiro.
-- Extrai o HTML recebido pelo servidor. Conteúdo inserido posteriormente por JavaScript pode não aparecer.
+- Extrai o HTML recebido pelo servidor. Conteúdo inserido depois por JavaScript pode não aparecer.
 - Não consulta Google Search Console, Google Analytics ou dados de backlinks.
-- As contagens e alertas são heurísticas simples. Comprimentos de title e description em caracteres não equivalem à largura exibida no Google.
+- Contagens e alertas são heurísticas simples. Comprimento em caracteres não equivale à largura exibida no Google.
 - Use apenas em páginas públicas que você tenha autorização para analisar. Respeite termos de uso, limites de acesso e políticas dos sites.
