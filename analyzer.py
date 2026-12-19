@@ -14,6 +14,7 @@ DEFAULT_CONFIG = {
     "description_min": 70,
     "description_max": 160,
     "min_words": 300,
+    "output_dir": "reports",
 }
 
 
@@ -86,6 +87,9 @@ def analyze_url(url: str, config: dict | None = None) -> dict:
         raise ValueError(
             f"A URL não retornou HTML. Content-Type recebido: {content_type or 'desconhecido'}"
         )
+
+    # Um noindex também pode vir pelo header HTTP, não só pela meta tag.
+    x_robots_tag = clean_text(response.headers.get("X-Robots-Tag", ""))
 
     # Usa os bytes: o BeautifulSoup detecta o charset pelo <meta>, evitando
     # acentos quebrados quando o servidor não declara charset no header.
@@ -161,6 +165,7 @@ def analyze_url(url: str, config: dict | None = None) -> dict:
         "meta_description_length": len(meta_description),
         "canonical": canonical,
         "robots": robots,
+        "x_robots_tag": x_robots_tag,
         "viewport": viewport,
         "og_title": og_title,
         "og_description": og_description,

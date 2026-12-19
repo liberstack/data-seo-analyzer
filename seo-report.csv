@@ -1,2 +1,0 @@
-﻿url,final_url,http_status,redirects,content_type,lang,title,title_length,meta_description,meta_description_length,canonical,robots,viewport,og_title,og_description,og_image,h1_count,h1_empty,h1_text,h2_count,h3_count,images_total,images_missing_alt,images_empty_alt,internal_links,external_links,word_count
-https://liberstack.github.io/pandoc/,https://liberstack.github.io/pandoc/,200,0,text/html; charset=utf-8,,Liberstack/pandoc,17,,0,,,"width=device-width, initial-scale=1.0",,,,1,0,Aprenda a criar eBooks profissionais com Markdown e Pandoc,1,0,1,1,0,0,2,167

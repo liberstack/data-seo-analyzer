@@ -1,4 +1,5 @@
 import csv
+import re
 from html import escape
 from pathlib import Path
 
@@ -19,11 +20,13 @@ def build_observations(result: dict, config: dict | None = None) -> list[tuple[s
     cfg = {**DEFAULT_CONFIG, **(config or {})}
     notes: list[tuple[str, str]] = []
 
-    robots = result["robots"].lower()
-    if "noindex" in robots:
-        notes.append(("alerta", "Meta robots contém noindex: a página não será indexada."))
-    if "nofollow" in robots:
-        notes.append(("info", "Meta robots contém nofollow."))
+    robots_tokens = set(
+        re.split(r"[,\s]+", f"{result['robots']} {result['x_robots_tag']}".lower())
+    )
+    if "noindex" in robots_tokens or "none" in robots_tokens:
+        notes.append(("alerta", "Robots (meta ou header X-Robots-Tag) bloqueia a indexação: a página não será indexada."))
+    if "nofollow" in robots_tokens or "none" in robots_tokens:
+        notes.append(("info", "Robots (meta ou header X-Robots-Tag) contém nofollow."))
 
     if result["http_status"] != 200:
         notes.append(("info", f"Status HTTP final: {result['http_status']}."))
@@ -58,6 +61,8 @@ def build_observations(result: dict, config: dict | None = None) -> list[tuple[s
 
     if not result["canonical"]:
         notes.append(("aviso", "Canonical não encontrada."))
+    elif result["canonical"].rstrip("/") != result["final_url"].rstrip("/"):
+        notes.append(("info", f"Canonical aponta para outra URL: {result['canonical']}"))
     if not result["lang"]:
         notes.append(("aviso", "Atributo lang ausente na tag <html>."))
     if not result["viewport"]:
@@ -96,6 +101,7 @@ def export_txt(result: dict, path: Path, config: dict | None = None) -> None:
         f"Comprimento da meta description: {result['meta_description_length']}",
         f"Canonical: {result['canonical'] or 'Ausente'}",
         f"Robots: {result['robots'] or 'Não declarado'}",
+        f"X-Robots-Tag (header): {result['x_robots_tag'] or 'Não declarado'}",
         f"Viewport: {result['viewport'] or 'Ausente'}",
         f"og:title: {result['og_title'] or 'Ausente'}",
         f"og:description: {result['og_description'] or 'Ausente'}",
@@ -139,6 +145,7 @@ def export_html(result: dict, path: Path, config: dict | None = None) -> None:
         ("Comprimento da meta description", result["meta_description_length"]),
         ("Canonical", result["canonical"] or "Ausente"),
         ("Robots", result["robots"] or "Não declarado"),
+        ("X-Robots-Tag (header)", result["x_robots_tag"] or "Não declarado"),
         ("Viewport", result["viewport"] or "Ausente"),
         ("og:title", result["og_title"] or "Ausente"),
         ("og:description", result["og_description"] or "Ausente"),

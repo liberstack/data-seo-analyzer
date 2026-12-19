@@ -1,0 +1,16 @@
+reports/*
+!reports/.gitkeep
+
+# Ambiente virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

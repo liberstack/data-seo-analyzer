@@ -6,7 +6,7 @@ Ferramenta de linha de comando para analisar elementos básicos de SEO On-Page d
 
 - Status HTTP, redirecionamentos e URL final
 - Title e meta description, com comprimento em caracteres
-- Canonical, meta robots (incluindo `noindex`/`nofollow`) e meta viewport
+- Canonical (e aviso quando aponta para outra URL), meta robots e header `X-Robots-Tag` (incluindo `noindex`/`nofollow`/`none`) e meta viewport
 - Atributo `lang` da tag `<html>`
 - Open Graph (`og:title`, `og:description`, `og:image`)
 - H1 (quantidade, conteúdo e H1 vazio), contagem de H2 e H3
@@ -25,7 +25,8 @@ seo-data-analyzer/
 ├── reports.py
 ├── config.json
 ├── requirements.txt
-└── README.md
+├── README.md
+└── reports/        # criada automaticamente; guarda os relatórios gerados
 ```
 
 ## Instalação
@@ -44,10 +45,13 @@ pip install -r requirements.txt
 python main.py https://example.com
 ```
 
-Gera `seo-report.csv`, `seo-report.txt` e `seo-report.html`.
+Gera `.csv`, `.txt` e `.html` dentro de `reports/`, com nome automático no formato
+`host-caminho-AAAA-MM-DD` (ex.: `example.com-2026-12-19.html`). Cada dia gera arquivos novos,
+sem sobrescrever relatórios de outras datas.
 
 ```powershell
 python main.py https://example.com --output relatorio-site
+python main.py https://example.com --output-dir minha-pasta
 python main.py https://example.com --config outro-config.json
 ```
 
@@ -62,6 +66,7 @@ Abra o HTML no navegador para visualizar o relatório.
 | `title_min` / `title_max` | `30` / `60` | Faixa de caracteres do title |
 | `description_min` / `description_max` | `70` / `160` | Faixa de caracteres da meta description |
 | `min_words` | `300` | Abaixo disso, avisa conteúdo curto |
+| `output_dir` | `reports` | Pasta dos relatórios (relativa à raiz do projeto) |
 
 Chaves ausentes usam o valor padrão.
 
