@@ -1,7 +1,11 @@
 import json
 import re
+import socket
+import ssl
+import time
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
+from urllib.robotparser import RobotFileParser
 
 import requests
 from bs4 import BeautifulSoup
@@ -68,6 +72,116 @@ def find_canonical(soup: BeautifulSoup, base_url: str) -> str:
         if "canonical" in [value.lower() for value in rel]:
             return urljoin(base_url, link["href"].strip())
     return ""
+
+
+def connection_info(url: str, timeout: float) -> dict:
+    """IP e dados do certificado. Falhas deixam o campo vazio."""
+    info = {"ip": "", "tls_version": "", "cert_issuer": "", "cert_days_left": ""}
+    parsed = urlparse(url)
+    https = parsed.scheme == "https"
+    try:
+        port = parsed.port or (443 if https else 80)
+        with socket.create_connection((parsed.hostname, port), timeout=timeout) as sock:
+            info["ip"] = sock.getpeername()[0]
+            if https:
+                context = ssl.create_default_context()
+                with context.wrap_socket(sock, server_hostname=parsed.hostname) as tls:
+                    cert = tls.getpeercert()
+                    info["tls_version"] = tls.version()
+                    issuer = dict(item[0] for item in cert["issuer"])
+                    info["cert_issuer"] = issuer.get("organizationName", "")
+                    expires = ssl.cert_time_to_seconds(cert["notAfter"])
+                    info["cert_days_left"] = int((expires - time.time()) // 86400)
+    except (OSError, ValueError, KeyError):
+        pass
+    return info
+
+
+def crawl_info(url: str, config: dict) -> dict:
+    """Verifica robots.txt e sitemap."""
+    headers = {"User-Agent": config["user_agent"]}
+    info = {"robots_txt": "Não verificado", "robots_allowed": "Não verificado", "sitemap": ""}
+    sitemap = urljoin(url, "/sitemap.xml")
+    try:
+        response = requests.get(urljoin(url, "/robots.txt"), headers=headers, timeout=config["timeout"])
+        info["robots_txt"] = f"HTTP {response.status_code}"
+        if response.ok and "html" not in response.headers.get("Content-Type", "").lower():
+            lines = response.text.splitlines()
+            parser = RobotFileParser()
+            parser.parse(lines)
+            info["robots_allowed"] = "Sim" if parser.can_fetch("Googlebot", url) else "Não"
+            declared = parser.site_maps()
+            if declared:
+                sitemap = declared[0]
+    except (requests.RequestException, ValueError):
+        pass
+    try:
+        with requests.get(sitemap, headers=headers, timeout=config["timeout"], stream=True) as response:
+            kind = response.headers.get("Content-Type", "").lower()
+            if response.ok and "html" not in kind:
+                info["sitemap"] = sitemap
+    except (requests.RequestException, ValueError):
+        pass
+    return info
+
+
+def schema_types(soup: BeautifulSoup) -> str:
+    found = set()
+
+    def walk(node):
+        if isinstance(node, dict):
+            kind = node.get("@type")
+            found.update(str(k) for k in (kind if isinstance(kind, list) else [kind]) if k)
+            node = list(node.values())
+        if isinstance(node, list):
+            for child in node:
+                walk(child)
+
+    for tag in soup.find_all("script", type="application/ld+json"):
+        try:
+            walk(json.loads(tag.string or ""))
+        except (ValueError, RecursionError):
+            found.add("JSON-LD inválido")
+    return ", ".join(sorted(found))
+
+
+def technical_info(response, soup: BeautifulSoup, config: dict) -> dict:
+    headers = response.headers
+    url = response.url
+    chain = [f"{r.status_code} {r.url}" for r in [*response.history, response]]
+    https = url.startswith("https://")
+    resources = [t.get("src", "") for t in soup.find_all(["script", "img", "iframe"])]
+    resources += [t.get("href", "") for t in soup.select('link[rel~="stylesheet"]')]
+    scripts = soup.find_all("script", src=True)
+    blocking = [
+        s for s in (soup.head.find_all("script", src=True) if soup.head else [])
+        if not s.has_attr("async") and not s.has_attr("defer") and s.get("type") != "module"
+    ]
+    return {
+        "response_ms": round(response.elapsed.total_seconds() * 1000),
+        "html_kb": round(len(response.content) / 1024, 1),
+        "redirect_chain": " → ".join(chain),
+        "https": "Sim" if https else "Não",
+        **connection_info(url, config["timeout"]),
+        "server": headers.get("Server", ""),
+        "compression": headers.get("Content-Encoding", ""),
+        "cache_control": headers.get("Cache-Control", ""),
+        "hsts": headers.get("Strict-Transport-Security", ""),
+        "csp": headers.get("Content-Security-Policy", ""),
+        "x_content_type": headers.get("X-Content-Type-Options", ""),
+        "x_frame": headers.get("X-Frame-Options", ""),
+        "referrer_policy": headers.get("Referrer-Policy", ""),
+        **crawl_info(url, config),
+        "schema_types": schema_types(soup),
+        "twitter_card": get_meta(soup, "name", "twitter:card"),
+        "favicon": "Sim" if soup.select('link[rel~="icon"]') else "Não declarado",
+        "hreflang_count": len(soup.select("link[hreflang]")),
+        "scripts_total": len(scripts),
+        "scripts_blocking": len(blocking),
+        "stylesheets": len(soup.select('link[rel~="stylesheet"]')),
+        "mixed_content": sum(r.startswith("http://") for r in resources) if https else 0,
+        "images_no_size": sum(not (i.get("width") and i.get("height")) for i in soup.find_all("img")),
+    }
 
 
 def analyze_url(url: str, config: dict | None = None) -> dict:
@@ -144,6 +258,8 @@ def analyze_url(url: str, config: dict | None = None) -> dict:
         else:
             external_links += 1
 
+    technical = technical_info(response, soup, config)
+
     # Remove elementos que normalmente não fazem parte do texto principal.
     for element in soup(["script", "style", "noscript", "svg", "template"]):
         element.decompose()
@@ -181,4 +297,5 @@ def analyze_url(url: str, config: dict | None = None) -> dict:
         "internal_links": internal_links,
         "external_links": external_links,
         "word_count": word_count,
+        **technical,
     }

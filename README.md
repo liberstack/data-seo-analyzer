@@ -13,6 +13,9 @@ Analisa elementos básicos de SEO On-Page de uma URL e gera um relatório. Funci
 - Imagens sem `alt` ou com `alt` vazio
 - Links internos e externos
 - Quantidade aproximada de palavras
+- HTTP: tempo de resposta, tamanho do HTML, cadeia de redirecionamento, compressão, cache e servidor
+- Segurança: HTTPS, IP, TLS, certificado e headers (HSTS, CSP e outros)
+- SEO técnico: robots.txt, sitemap, JSON-LD, Twitter Card, hreflang, favicon, scripts e conteúdo misto
 
 As observações têm três níveis: **ALERTA** (provável problema), **AVISO** (heurística) e **INFO**.
 

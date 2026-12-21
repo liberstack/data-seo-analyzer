@@ -206,6 +206,10 @@
       <table>
         <tbody id="rows"></tbody>
       </table>
+      <h2>Dados técnicos</h2>
+      <table>
+        <tbody id="tech"></tbody>
+      </table>
     </section>
   </main>
   <script>
@@ -218,6 +222,8 @@
       h1_text: "Texto do H1", h2_count: "H2", h3_count: "H3", word_count: "Palavras (aprox.)", images_total: "Imagens",
       images_missing_alt: "Imagens sem alt", images_empty_alt: "Imagens com alt vazio", internal_links: "Links internos", external_links: "Links externos"
     };
+
+    const TECH = { "response_ms": "Tempo de resposta (ms)", "html_kb": "Tamanho do HTML (KB)", "redirect_chain": "Cadeia de redirecionamento", "https": "HTTPS", "ip": "IP", "tls_version": "Versão TLS", "cert_issuer": "Emissor do certificado", "cert_days_left": "Dias até o certificado expirar", "server": "Servidor", "compression": "Compressão", "cache_control": "Cache-Control", "hsts": "HSTS", "csp": "Content-Security-Policy", "x_content_type": "X-Content-Type-Options", "x_frame": "X-Frame-Options", "referrer_policy": "Referrer-Policy", "robots_txt": "robots.txt", "robots_allowed": "Googlebot permitido", "sitemap": "Sitemap", "schema_types": "Dados estruturados (JSON-LD)", "twitter_card": "Twitter Card", "favicon": "Favicon", "hreflang_count": "Tags hreflang", "scripts_total": "Scripts externos", "scripts_blocking": "Scripts bloqueantes no head", "stylesheets": "Folhas de estilo", "mixed_content": "Recursos HTTP em página HTTPS", "images_no_size": "Imagens sem width/height" };
 
     // textContent em tudo: o conteúdo do site analisado não é confiável.
     function el(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e }
@@ -237,10 +243,11 @@
         const count = l => r.notes.filter(n => n[0] === l).length;
         $("summary").textContent = `Alertas: ${count("alerta")}, avisos: ${count("aviso")}`;
         $("notes").replaceChildren(...r.notes.map(([l, t]) => el("li", `${l.toUpperCase()}: ${t}`, l)));
-        $("rows").replaceChildren(...Object.entries(FIELDS).map(([k, label]) => {
+        const fill = (id, fields) => $(id).replaceChildren(...Object.entries(fields).map(([k, label]) => {
           const tr = document.createElement("tr");
           tr.append(el("th", label), el("td", d[k] === "" ? "Ausente" : d[k])); return tr
         }));
+        fill("rows", FIELDS); fill("tech", TECH);
         $("report").hidden = false; $("status").textContent = "Análise concluída.";
       } catch (e) { $("status").textContent = "Não foi possível analisar: " + e.message }
       $("go").disabled = false;

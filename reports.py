@@ -7,6 +7,25 @@ from analyzer import DEFAULT_CONFIG
 
 LEVEL_LABELS = {"alerta": "ALERTA", "aviso": "AVISO", "info": "INFO"}
 
+TECH_LABELS = {
+    "response_ms": "Tempo de resposta (ms)", "html_kb": "Tamanho do HTML (KB)",
+    "redirect_chain": "Cadeia de redirecionamento", "https": "HTTPS", "ip": "IP",
+    "tls_version": "Versão TLS", "cert_issuer": "Emissor do certificado",
+    "cert_days_left": "Dias até o certificado expirar", "server": "Servidor",
+    "compression": "Compressão", "cache_control": "Cache-Control", "hsts": "HSTS",
+    "csp": "Content-Security-Policy", "x_content_type": "X-Content-Type-Options",
+    "x_frame": "X-Frame-Options", "referrer_policy": "Referrer-Policy",
+    "robots_txt": "robots.txt", "robots_allowed": "Googlebot permitido", "sitemap": "Sitemap",
+    "schema_types": "Dados estruturados (JSON-LD)", "twitter_card": "Twitter Card",
+    "favicon": "Favicon", "hreflang_count": "Tags hreflang", "scripts_total": "Scripts externos",
+    "scripts_blocking": "Scripts bloqueantes no head", "stylesheets": "Folhas de estilo",
+    "mixed_content": "Recursos HTTP em página HTTPS", "images_no_size": "Imagens sem width/height",
+}
+
+
+def show(value) -> str:
+    return "Ausente" if value == "" else str(value)
+
 
 def export_csv(result: dict, path: Path) -> None:
     with path.open("w", newline="", encoding="utf-8-sig") as file:
@@ -76,6 +95,24 @@ def build_observations(result: dict, config: dict | None = None) -> list[tuple[s
     if result["word_count"] < cfg["min_words"]:
         notes.append(("aviso", f"Conteúdo curto: {result['word_count']} palavra(s) (referência: {cfg['min_words']})."))
 
+    if result["https"] == "Não":
+        notes.append(("alerta", "Página sem HTTPS."))
+    if result["robots_allowed"] == "Não":
+        notes.append(("alerta", "O robots.txt bloqueia o Googlebot nesta URL."))
+    days = result["cert_days_left"]
+    if days != "" and days < 30:
+        notes.append(("aviso", f"Certificado expira em {days} dia(s)."))
+    if result["mixed_content"]:
+        notes.append(("aviso", f"{result['mixed_content']} recurso(s) HTTP em página HTTPS."))
+    if result["response_ms"] > 1500:
+        notes.append(("aviso", f"Resposta lenta: {result['response_ms']} ms."))
+    if not result["compression"]:
+        notes.append(("aviso", "Resposta sem compressão (gzip/br)."))
+    if not result["sitemap"]:
+        notes.append(("info", "Sitemap não encontrado."))
+    if result["https"] == "Sim" and not result["hsts"]:
+        notes.append(("info", "Header HSTS ausente."))
+
     if not any(level in ("alerta", "aviso") for level, _ in notes):
         notes.append(("info", "Nenhum dos alertas básicos configurados foi identificado."))
 
@@ -110,6 +147,10 @@ def export_txt(result: dict, path: Path, config: dict | None = None) -> None:
         f"H2: {result['h2_count']}",
         f"H3: {result['h3_count']}",
         f"Palavras aproximadas: {result['word_count']}",
+        "",
+        "DADOS TÉCNICOS",
+        "-" * 64,
+        *[f"{label}: {show(result[key])}" for key, label in TECH_LABELS.items()],
         "",
         "IMAGENS E LINKS",
         "-" * 64,
@@ -160,6 +201,8 @@ def export_html(result: dict, path: Path, config: dict | None = None) -> None:
         ("Links internos", result["internal_links"]),
         ("Links externos", result["external_links"]),
     ]
+
+    rows += [(label, show(result[key])) for key, label in TECH_LABELS.items()]
 
     table_rows = "\n".join(
         f"<tr><th>{escape(str(label))}</th><td>{escape(str(value))}</td></tr>"
