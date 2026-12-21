@@ -1,37 +1,27 @@
 # SEO Data Analyzer
 
-Ferramenta de linha de comando para analisar elementos básicos de SEO On-Page de uma URL e gerar relatórios CSV, TXT e HTML.
+Analisa elementos básicos de SEO On-Page de uma URL e gera um relatório. Funciona como aplicativo desktop (Windows) ou pela linha de comando.
 
 ## O que analisa
 
 - Status HTTP, redirecionamentos e URL final
 - Title e meta description, com comprimento em caracteres
-- Canonical (e aviso quando aponta para outra URL), meta robots e header `X-Robots-Tag` (incluindo `noindex`/`nofollow`/`none`) e meta viewport
+- Canonical, meta robots, header `X-Robots-Tag` e meta viewport
 - Atributo `lang` da tag `<html>`
 - Open Graph (`og:title`, `og:description`, `og:image`)
-- H1 (quantidade, conteúdo e H1 vazio), contagem de H2 e H3
-- Imagens sem atributo `alt` (problema) e com `alt` vazio (informativo, válido para imagens decorativas)
-- Links internos e externos (`www.site.com` e `site.com` contam como o mesmo domínio)
+- H1, H2 e H3
+- Imagens sem `alt` ou com `alt` vazio
+- Links internos e externos
 - Quantidade aproximada de palavras
 
-As observações automáticas têm três níveis: **ALERTA** (provável problema), **AVISO** (heurística) e **INFO**.
+As observações têm três níveis: **ALERTA** (provável problema), **AVISO** (heurística) e **INFO**.
 
-## Estrutura
+## Requisitos
 
-```text
-seo-data-analyzer/
-├── main.py
-├── analyzer.py
-├── reports.py
-├── config.json
-├── requirements.txt
-├── README.md
-└── reports/        # criada automaticamente; guarda os relatórios gerados
-```
+- Python 3.10 ou superior
+- Microsoft Edge WebView2 (para o app desktop; normalmente já vem no Windows 10 e 11)
 
 ## Instalação
-
-Requer Python 3.10 ou superior.
 
 ```powershell
 python -m venv .venv
@@ -39,23 +29,28 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Executar
+## Aplicativo desktop
+
+```powershell
+python app.py
+```
+
+Cole a URL e clique em **Analisar**. A tela mostra uma prévia aproximada no Google, as observações e os detalhes da página. O relatório pode ser exportado em TXT, HTML ou CSV. Para PDF, use **Imprimir / salvar PDF** e escolha "Salvar como PDF".
+
+## Gerar o executável
+
+Dê dois cliques em `build_exe.bat`. O programa será criado em `dist\SEOAnalyzer.exe` e pode ser copiado para qualquer pasta.
+
+## Linha de comando
 
 ```powershell
 python main.py https://example.com
-```
-
-Gera `.csv`, `.txt` e `.html` dentro de `reports/`, com nome automático no formato
-`host-caminho-AAAA-MM-DD` (ex.: `example.com-2026-12-19.html`). Cada dia gera arquivos novos,
-sem sobrescrever relatórios de outras datas.
-
-```powershell
 python main.py https://example.com --output relatorio-site
 python main.py https://example.com --output-dir minha-pasta
 python main.py https://example.com --config outro-config.json
 ```
 
-Abra o HTML no navegador para visualizar o relatório.
+Gera `.csv`, `.txt` e `.html`, por padrão na pasta `reports/`, criada automaticamente. O nome automático segue o formato `host-caminho-AAAA-MM-DD`. Rodar a mesma URL no mesmo dia sobrescreve os arquivos.
 
 ## Configuração (`config.json`)
 
@@ -66,14 +61,29 @@ Abra o HTML no navegador para visualizar o relatório.
 | `title_min` / `title_max` | `30` / `60` | Faixa de caracteres do title |
 | `description_min` / `description_max` | `70` / `160` | Faixa de caracteres da meta description |
 | `min_words` | `300` | Abaixo disso, avisa conteúdo curto |
-| `output_dir` | `reports` | Pasta dos relatórios (relativa à raiz do projeto) |
+| `output_dir` | `reports` | Pasta dos relatórios (só na linha de comando) |
 
-Chaves ausentes usam o valor padrão.
+No executável, um `config.json` colocado ao lado do `.exe` tem prioridade sobre o embutido.
+
+## Estrutura
+
+```text
+seo-data-analyzer/
+├── app.py             # aplicativo desktop (pywebview)
+├── index.html         # interface (HTML, CSS e JS)
+├── main.py            # linha de comando
+├── analyzer.py        # coleta e análise da página
+├── reports.py         # observações e exportação
+├── config.json
+├── requirements.txt
+├── build_exe.bat      # gera o .exe
+└── README.md
+```
 
 ## Limitações
 
 - Analisa uma URL por execução; não rastreia o site inteiro.
-- Extrai o HTML recebido pelo servidor. Conteúdo inserido depois por JavaScript pode não aparecer.
-- Não consulta Google Search Console, Google Analytics ou dados de backlinks.
-- Contagens e alertas são heurísticas simples. Comprimento em caracteres não equivale à largura exibida no Google.
-- Use apenas em páginas públicas que você tenha autorização para analisar. Respeite termos de uso, limites de acesso e políticas dos sites.
+- Lê o HTML enviado pelo servidor. Conteúdo inserido por JavaScript pode não aparecer.
+- Não consulta Search Console, Analytics ou backlinks.
+- Os alertas são heurísticas simples, não uma auditoria completa.
+- Use apenas em páginas que você tenha autorização para analisar e respeite as políticas dos sites.

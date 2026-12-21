@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEO Data Analyzer</title>
+  <style>
+    :root {
+      --ink: #17233c;
+      --mute: #5d6880;
+      --line: #d9dfea;
+      --bg: #eef1f7;
+      --blue: #1f4fd8
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink)
+    }
+
+    header {
+      background: var(--ink);
+      color: #fff;
+      padding: 24px
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: auto
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 24px
+    }
+
+    h2 {
+      font-size: 17px;
+      margin: 26px 0 8px
+    }
+
+    form,
+    .bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    input {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px;
+      border: 0;
+      border-radius: 6px;
+      font: inherit
+    }
+
+    button {
+      padding: 10px 16px;
+      border: 1px solid var(--blue);
+      border-radius: 6px;
+      background: var(--blue);
+      color: #fff;
+      font: inherit;
+      cursor: pointer
+    }
+
+    .bar button {
+      background: #fff;
+      color: var(--blue)
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait
+    }
+
+    main {
+      padding: 20px 24px
+    }
+
+    #status {
+      min-height: 22px;
+      overflow-wrap: anywhere
+    }
+
+    .serp,
+    table,
+    li {
+      background: #fff
+    }
+
+    .serp {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow-wrap: anywhere
+    }
+
+    .serp b {
+      display: block;
+      font-size: 20px;
+      font-weight: 400;
+      color: #1a0dab
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0
+    }
+
+    li {
+      padding: 9px 12px;
+      margin-bottom: 5px;
+      border-left: 5px solid #3b82c4
+    }
+
+    li.alerta {
+      border-color: #c62828
+    }
+
+    li.aviso {
+      border-color: #d98e04
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    th,
+    td {
+      text-align: left;
+      vertical-align: top;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere
+    }
+
+    th {
+      width: 34%;
+      color: var(--mute);
+      font-weight: 600
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    @media print {
+
+      header,
+      .bar,
+      #status {
+        display: none
+      }
+
+      body {
+        background: #fff
+      }
+
+      main {
+        padding: 0
+      }
+
+      li,
+      tr {
+        break-inside: avoid
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="wrap">
+      <h1>SEO Data Analyzer</h1>
+      <form id="form">
+        <input id="url" placeholder="Cole a URL do site, ex.: exemplo.com.br" aria-label="URL do site" required>
+        <button id="go">Analisar</button>
+      </form>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="status" role="status">Digite uma URL para gerar o relatório.</p>
+    <section id="report" hidden>
+      <div class="bar">
+        <button data-kind="txt">Exportar TXT</button>
+        <button data-kind="html">Exportar HTML</button>
+        <button data-kind="csv">Exportar CSV</button>
+        <button id="print">Imprimir / salvar PDF</button>
+      </div>
+      <h2>Prévia aproximada no Google</h2>
+      <div class="serp"><small id="s-url"></small><b id="s-title"></b><span id="s-desc"></span></div>
+      <h2 id="summary"></h2>
+      <ul id="notes"></ul>
+      <h2>Detalhes da página</h2>
+      <table>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const FIELDS = {
+      final_url: "URL final", http_status: "Status HTTP", redirects: "Redirecionamentos", lang: "Idioma (lang)",
+      title: "Title", title_length: "Caracteres do title", meta_description: "Meta description",
+      meta_description_length: "Caracteres da description", canonical: "Canonical", robots: "Robots", x_robots_tag: "X-Robots-Tag",
+      viewport: "Viewport", og_title: "og:title", og_description: "og:description", og_image: "og:image", h1_count: "Quantidade de H1",
+      h1_text: "Texto do H1", h2_count: "H2", h3_count: "H3", word_count: "Palavras (aprox.)", images_total: "Imagens",
+      images_missing_alt: "Imagens sem alt", images_empty_alt: "Imagens com alt vazio", internal_links: "Links internos", external_links: "Links externos"
+    };
+
+    // textContent em tudo: o conteúdo do site analisado não é confiável.
+    function el(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e }
+    const cut = (t, n) => t.length > n ? t.slice(0, n).trim() + "…" : t;
+
+    $("form").onsubmit = async event => {
+      event.preventDefault();
+      if (!window.pywebview?.api) { $("status").textContent = "Abra pelo app (python app.py ou o .exe), não pelo navegador."; return }
+      $("go").disabled = true; $("report").hidden = true; $("status").textContent = "Analisando a página…";
+      try {
+        const r = await window.pywebview.api.analyze($("url").value);
+        if (!r.ok) throw new Error(r.error);
+        const d = r.data;
+        $("s-url").textContent = d.final_url;
+        $("s-title").textContent = cut(d.title || "Sem title", r.config.title_max);
+        $("s-desc").textContent = cut(d.meta_description || "Sem meta description", r.config.description_max);
+        const count = l => r.notes.filter(n => n[0] === l).length;
+        $("summary").textContent = `Alertas: ${count("alerta")}, avisos: ${count("aviso")}`;
+        $("notes").replaceChildren(...r.notes.map(([l, t]) => el("li", `${l.toUpperCase()}: ${t}`, l)));
+        $("rows").replaceChildren(...Object.entries(FIELDS).map(([k, label]) => {
+          const tr = document.createElement("tr");
+          tr.append(el("th", label), el("td", d[k] === "" ? "Ausente" : d[k])); return tr
+        }));
+        $("report").hidden = false; $("status").textContent = "Análise concluída.";
+      } catch (e) { $("status").textContent = "Não foi possível analisar: " + e.message }
+      $("go").disabled = false;
+    };
+    document.querySelectorAll("[data-kind]").forEach(b => b.onclick = async () => {
+      const r = await window.pywebview.api.export(b.dataset.kind);
+      $("status").textContent = r.ok ? "Salvo em: " + r.path : r.error;
+    });
+    $("print").onclick = () => window.print();
+  </script>
+</body>
+
+</html>
